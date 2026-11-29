@@ -1,0 +1,33 @@
+body.display { background: linear-gradient(160deg, #fff8ec, #ffe7c2); min-height: 100vh; }
+.d-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; }
+.d-logo { font-size: 2.2rem; }
+.d-shop { font-size: 1.6rem; font-weight: 800; color: var(--saffron-dark); }
+.d-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.d-view { width: min(900px, 100%); background: #fff; border-radius: 28px; padding: 28px 32px; box-shadow: var(--shadow); text-align: center; animation: slideIn .35s ease; }
+.d-view h1 { font-size: 3rem; margin: 0; }
+.d-view h2 { margin: 0 0 12px; font-size: 1.8rem; text-align: left; }
+.d-sub { font-size: 1.4rem; color: var(--muted); margin: 6px 0 0; }
+.d-big-emoji { font-size: 5rem; animation: pop 1.2s ease infinite alternate; }
+.d-lines { list-style: none; margin: 0; padding: 0; text-align: left; }
+.d-lines li {
+  display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px;
+  font-size: 1.4rem; padding: 8px 0; border-bottom: 2px dashed var(--line); animation: slideIn .3s ease;
+}
+.d-lines .e { font-size: 2rem; }
+.d-lines .q { color: var(--muted); font-size: 1rem; display: block; }
+.d-lines .t { font-weight: 800; }
+.small-lines li { font-size: 1.1rem; grid-template-columns: 36px 1fr auto; padding: 4px 0; }
+.small-lines .e { font-size: 1.4rem; }
+.d-total { display: flex; justify-content: space-between; font-size: 1.6rem; margin-top: 12px; }
+.d-total strong { font-size: 2.4rem; color: var(--green-dark); }
+.d-pay { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; }
+.d-qr { background: #fff8ec; border-radius: 20px; padding: 14px; border: 3px solid var(--saffron); }
+.d-qr img { background: #fff; border-radius: 12px; width: 100%; height: auto; max-width: 260px; }
+.d-amount { font-size: 3rem; font-weight: 800; color: var(--green-dark); line-height: 1.1; }
+.d-scan { font-weight: 800; font-size: 1.1rem; margin: 6px 0 0; }
+.d-foot { text-align: center; color: var(--muted); padding: 12px; }
+@media (max-width: 720px) {
+  .d-pay { grid-template-columns: 1fr; }
+  .d-view { padding: 20px 16px; }
+  .d-view h1 { font-size: 2.2rem; }
+}

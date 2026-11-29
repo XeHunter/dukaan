@@ -1,0 +1,13 @@
+services:
+  bolo-dukaan:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. The app starts and works without a .env file or any keys.
+      - PORT=3000
+      - SHOP_NAME=${SHOP_NAME:-Sharma General Store}
+      - SHOP_UPI_ID=${SHOP_UPI_ID:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    restart: unless-stopped

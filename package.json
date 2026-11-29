@@ -1,0 +1,18 @@
+{
+  "name": "bolo-dukaan",
+  "version": "1.0.0",
+  "description": "Run your kirana store by voice: voice billing with UPI QR, auto stock tracking and voice restock lists.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

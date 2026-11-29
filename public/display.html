@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Screen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/display.css" />
+</head>
+<body class="display">
+  <header class="d-head">
+    <span class="d-logo">🛒</span>
+    <span class="d-shop" id="dShop">Sharma General Store</span>
+  </header>
+
+  <main class="d-main">
+    <!-- idle -->
+    <section class="d-view" id="vIdle">
+      <div class="d-big-emoji">🙏</div>
+      <h1>Namaste!</h1>
+      <p class="d-sub">Apna saaman boliye, bill yahan dikhega.</p>
+    </section>
+
+    <!-- items being added -->
+    <section class="d-view hidden" id="vCart">
+      <h2>🛍️ Aapka saaman</h2>
+      <ul class="d-lines" id="dLines"></ul>
+      <div class="d-total">Total <strong>₹<span id="dTotal">0</span></strong></div>
+    </section>
+
+    <!-- bill + QR -->
+    <section class="d-view hidden" id="vPay">
+      <div class="d-pay">
+        <div>
+          <h2>🧾 Bill <span id="dBillNo"></span></h2>
+          <ul class="d-lines small-lines" id="dPayLines"></ul>
+        </div>
+        <div class="d-qr">
+          <div class="d-amount">₹<span id="dAmount">0</span></div>
+          <img id="dQr" alt="UPI QR code" width="260" height="260" />
+          <p class="d-scan" id="dScan">📲 Phone camera se scan karein</p>
+          <p class="muted small" id="dUpi"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- thank you -->
+    <section class="d-view hidden" id="vThanks">
+      <div class="d-big-emoji">✅</div>
+      <h1>Dhanyavaad!</h1>
+      <p class="d-sub">₹<span id="dPaid">0</span> mil gaye. Phir aana! 😊</p>
+    </section>
+  </main>
+
+  <footer class="d-foot">Powered by <strong>Bolo Dukaan</strong> · Bas bolo, dukaan chalao</footer>
+  <script src="/display.js" type="module"></script>
+</body>
+</html>
