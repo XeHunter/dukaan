@@ -1,80 +1,84 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Bolo Dukaan</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea580c'/%3E%3Cpath d='M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-logo">🛒</span>
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#ea580c" />
+        <path d="M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
       <div>
         <div class="brand-name">Bolo Dukaan</div>
-        <div class="brand-sub" id="shopName">Sharma General Store</div>
+        <div class="brand-sub">Voice billing for India's kirana stores</div>
       </div>
     </div>
 
     <nav class="modes" role="tablist" aria-label="Mode">
-      <button class="mode active" data-mode="sale" role="tab" aria-selected="true">🛍️ Bikri <small>Sale</small></button>
-      <button class="mode" data-mode="restock" role="tab" aria-selected="false">📦 Maal Mangao <small>Restock</small></button>
-      <button class="mode" data-mode="catalog" role="tab" aria-selected="false">🧾 Naya Saaman <small>Catalog</small></button>
+      <button class="mode active" data-mode="sale" role="tab" aria-selected="true">Billing</button>
+      <button class="mode" data-mode="restock" role="tab" aria-selected="false">Restock</button>
+      <button class="mode" data-mode="catalog" role="tab" aria-selected="false">Inventory</button>
     </nav>
 
     <div class="top-actions">
-      <span class="badge" id="brainBadge" title="Kaun samajh raha hai">🧠 local</span>
-      <button class="icon-btn" id="ttsToggle" title="Awaaz on/off" aria-label="Toggle voice replies">🔊</button>
-      <a class="link-btn" href="/display" target="_blank" rel="noopener">Customer screen ↗</a>
-      <button class="link-btn ghost" id="resetBtn" title="Demo reset">↺ Reset</button>
+      <span class="badge" id="brainBadge" title="Which engine understands speech">Engine: Local</span>
+      <button class="icon-btn" id="ttsToggle" title="Spoken replies on/off" aria-label="Toggle spoken replies" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+      </button>
+      <a class="link-btn" href="/display" target="_blank" rel="noopener">Customer screen</a>
+      <button class="link-btn ghost" id="resetBtn" title="Reset demo data">Reset demo</button>
     </div>
   </header>
 
   <main class="layout">
-    <!-- The shop scene -->
-    <section class="scene" id="scene" aria-label="Dukaan">
-      <div class="awning"><span id="boardName">Sharma General Store</span></div>
+    <!-- The store -->
+    <section class="scene" id="scene" aria-label="Store">
+      <div class="store-head">
+        <span class="store-name" id="boardName">Sharma General Store</span>
+        <span class="store-status"><span class="dot"></span>Counter 1 · Open</span>
+      </div>
       <div class="shelves" id="shelves"></div>
 
       <div class="keeper" id="keeper">
-        <div class="bubble" id="bubble">Namaste! Bolo, kya chahiye? 🙏</div>
+        <div class="bubble" id="bubble">Namaste! How can I help?</div>
         <svg class="keeper-svg" id="keeperSvg" viewBox="0 0 120 170" aria-hidden="true">
-          <!-- arms behind body -->
+          <!-- arms (behind the body) -->
           <g class="arm arm-l" id="armL">
-            <rect x="14" y="78" width="16" height="50" rx="8" fill="#e67e22" />
-            <circle cx="22" cy="130" r="8" fill="#f1c27d" />
+            <rect x="16" y="80" width="15" height="48" rx="7.5" fill="#1e3a5f" />
+            <circle cx="23.5" cy="130" r="7" fill="#c98e6b" />
           </g>
           <g class="arm arm-r" id="armR">
-            <rect x="90" y="78" width="16" height="50" rx="8" fill="#e67e22" />
-            <circle cx="98" cy="130" r="8" fill="#f1c27d" />
+            <rect x="89" y="80" width="15" height="48" rx="7.5" fill="#1e3a5f" />
+            <circle cx="96.5" cy="130" r="7" fill="#c98e6b" />
           </g>
-          <!-- kurta -->
-          <path d="M28 80 Q60 66 92 80 L98 165 L22 165 Z" fill="#f39c12" />
-          <path d="M60 74 L60 120" stroke="#d35400" stroke-width="3" />
-          <circle cx="60" cy="90" r="2.5" fill="#fff3d6" /><circle cx="60" cy="102" r="2.5" fill="#fff3d6" />
-          <!-- apron -->
-          <path d="M38 112 L82 112 L86 165 L34 165 Z" fill="#2e86de" opacity=".92" />
-          <rect x="48" y="122" width="24" height="14" rx="3" fill="#54a0ff" />
+          <!-- shirt -->
+          <path d="M28 84 Q60 70 92 84 L96 168 L24 168 Z" fill="#1e3a5f" />
+          <path d="M50 74 L60 90 L70 74 Z" fill="#f3f4f6" />
+          <path d="M50 74 L56 86 L46 82 Z M70 74 L64 86 L74 82 Z" fill="#284b75" />
+          <!-- name badge -->
+          <rect x="68" y="100" width="16" height="9" rx="2" fill="#f3f4f6" />
+          <rect x="70.5" y="103.5" width="11" height="2" rx="1" fill="#ea580c" />
           <!-- neck + head -->
-          <rect x="52" y="58" width="16" height="16" rx="6" fill="#e0ac69" />
-          <circle cx="60" cy="42" r="26" fill="#f1c27d" />
-          <circle cx="34" cy="44" r="5" fill="#e0ac69" /><circle cx="86" cy="44" r="5" fill="#e0ac69" />
-          <!-- topi -->
-          <path d="M33 30 Q60 6 87 30 L84 22 Q60 2 36 22 Z" fill="#fdfdfd" stroke="#dcdde1" stroke-width="1.5" />
-          <path d="M34 30 L86 30 L84 22 L36 22 Z" fill="#f5f6fa" />
+          <rect x="53" y="60" width="14" height="16" rx="6" fill="#b97f5e" />
+          <ellipse cx="60" cy="42" rx="22" ry="24" fill="#c98e6b" />
+          <ellipse cx="38" cy="44" rx="3.5" ry="5" fill="#b97f5e" /><ellipse cx="82" cy="44" rx="3.5" ry="5" fill="#b97f5e" />
+          <!-- hair -->
+          <path d="M37 38 Q36 16 60 15 Q84 16 83 38 Q80 27 70 25 Q58 29 45 26 Q39 30 37 38 Z" fill="#2b2522" />
           <!-- face -->
           <g class="eyes">
-            <ellipse cx="50" cy="42" rx="3" ry="3.6" fill="#2d3436" />
-            <ellipse cx="70" cy="42" rx="3" ry="3.6" fill="#2d3436" />
+            <ellipse cx="51" cy="43" rx="2.3" ry="2.6" fill="#2b2522" />
+            <ellipse cx="69" cy="43" rx="2.3" ry="2.6" fill="#2b2522" />
           </g>
-          <path d="M45 35 Q50 32 55 35" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round" />
-          <path d="M65 35 Q70 32 75 35" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round" />
-          <circle cx="43" cy="51" r="4" fill="#ff9f9f" opacity=".55" /><circle cx="77" cy="51" r="4" fill="#ff9f9f" opacity=".55" />
-          <path d="M47 53 Q53 49 60 53 Q67 49 73 53 Q67 57 60 55 Q53 57 47 53 Z" fill="#3e2723" />
-          <path class="mouth" d="M53 58 Q60 64 67 58" stroke="#8e3b2f" stroke-width="2.4" fill="none" stroke-linecap="round" />
+          <path d="M46.5 37.5 Q51 35.5 55.5 37.5 M64.5 37.5 Q69 35.5 73.5 37.5" stroke="#2b2522" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          <path class="mouth" d="M54 54 Q60 58 66 54" stroke="#7c4a35" stroke-width="2" fill="none" stroke-linecap="round" />
         </svg>
       </div>
 
@@ -83,57 +87,70 @@
           <div class="basket-items" id="basketItems"></div>
         </div>
         <div class="till">
-          <div class="till-label">Total</div>
+          <div class="till-label">TOTAL</div>
           <div class="till-amount">₹<span id="sceneTotal">0</span></div>
         </div>
       </div>
 
-      <div class="truck" id="truck" aria-hidden="true">🚚<span class="truck-note">📝</span></div>
+      <div class="truck" id="truck" aria-hidden="true">
+        <svg viewBox="0 0 120 64" width="120" height="64">
+          <rect x="2" y="6" width="72" height="44" rx="5" fill="#ffffff" stroke="#9ca3af" stroke-width="2" />
+          <text x="38" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#374151" font-family="Inter, sans-serif">DELIVERY</text>
+          <path d="M76 18 H98 L114 34 V50 H76 Z" fill="#ea580c" />
+          <path d="M82 23 H96 L106 33 H82 Z" fill="#fde7d6" />
+          <circle cx="24" cy="52" r="8" fill="#1f2937" /><circle cx="24" cy="52" r="3" fill="#9ca3af" />
+          <circle cx="94" cy="52" r="8" fill="#1f2937" /><circle cx="94" cy="52" r="3" fill="#9ca3af" />
+        </svg>
+      </div>
+      <div class="paid-toast" id="paidToast" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#15803d" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span id="paidToastText">Payment received</span>
+      </div>
     </section>
 
     <!-- Side panel -->
     <aside class="panel">
       <section class="card" id="saleCard">
-        <h2>🧾 Bill <span class="muted" id="billNo"></span></h2>
+        <h2>Current bill <span class="muted" id="billNo"></span></h2>
         <ul class="lines" id="cartLines"></ul>
         <div class="total-row"><span>Total</span><strong>₹<span id="cartTotal">0</span></strong></div>
         <div class="row">
-          <button class="btn primary" id="checkoutBtn">QR banao 📲</button>
+          <button class="btn primary" id="checkoutBtn">Generate UPI QR</button>
           <button class="btn ghost" id="clearBtn">Clear</button>
         </div>
         <div class="qr-box hidden" id="qrBox">
           <img id="qrImg" alt="UPI QR code for the bill" width="180" height="180" />
           <div class="qr-amount">₹<span id="qrAmount">0</span></div>
           <div class="muted small" id="upiId"></div>
-          <button class="btn success" id="paidBtn">Paise mil gaye ✓</button>
+          <button class="btn success" id="paidBtn">Mark as paid</button>
         </div>
       </section>
 
       <section class="card hidden" id="restockCard">
-        <h2>📝 Parchi <span class="muted">(supplier order)</span></h2>
+        <h2>Supplier order</h2>
         <div id="restockGroups"></div>
         <div class="row">
-          <button class="btn ghost" id="addLowBtn">⚠️ Kam stock jodo</button>
-          <button class="btn success" id="receiveBtn">Maal aa gaya ✓</button>
+          <button class="btn ghost" id="addLowBtn">Add low-stock items</button>
+          <button class="btn success" id="receiveBtn">Delivery received</button>
         </div>
       </section>
 
       <section class="card hidden" id="catalogCard">
-        <h2>🧾 Naya Saaman <span class="muted">(catalog)</span></h2>
-        <p class="muted small hint">Shelf ke saamne chaliye aur boliye: naam, size, daam aur kitna stock hai.</p>
+        <h2>Inventory</h2>
+        <p class="muted small hint">Say the product name, pack size, price and stock.</p>
         <ul class="lines" id="catalogLines"></ul>
         <div class="row">
-          <button class="btn ghost" id="emptyShopBtn">🧹 Khaali dukaan se shuru</button>
+          <button class="btn ghost" id="emptyShopBtn">Start with empty shelves</button>
         </div>
       </section>
 
       <section class="card compact">
-        <h3>⚠️ Kam stock</h3>
+        <h3>Low stock</h3>
         <div class="chips" id="lowStock"></div>
       </section>
 
       <section class="card compact stats">
-        <div><div class="stat" id="statSales">₹0</div><div class="muted small">Aaj ki bikri</div></div>
+        <div><div class="stat" id="statSales">₹0</div><div class="muted small">Today's sales</div></div>
         <div><div class="stat" id="statBills">0</div><div class="muted small">Bills</div></div>
         <div><div class="stat small-stat" id="statTop">-</div><div class="muted small">Top item</div></div>
       </section>
@@ -142,20 +159,20 @@
 
   <!-- Voice bar -->
   <footer class="voicebar">
-    <button class="mic" id="micBtn" aria-label="Bolne ke liye dabaiye">
-      <span class="mic-icon">🎤</span>
+    <button class="mic" id="micBtn" aria-label="Tap to speak">
+      <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       <span class="mic-ring"></span>
     </button>
     <div class="voice-main">
-      <div class="transcript" id="transcript">Mic dabaiye aur boliye: <em>"1 kilo namak, 2 Parle-G, 20 rupay ka dhaniya"</em></div>
+      <div class="transcript" id="transcript">Tap the mic and speak, e.g. <em>"Ek kilo namak aur do Parle-G dijiye"</em></div>
       <div class="reply" id="reply"></div>
       <form class="type-row" id="typeForm" autocomplete="off">
-        <input id="typeInput" type="text" maxlength="500" placeholder="Ya yahan type karein…" aria-label="Order type karein" />
-        <select id="langSelect" aria-label="Bhasha">
+        <input id="typeInput" type="text" maxlength="500" placeholder="Or type here…" aria-label="Type an order" />
+        <select id="langSelect" aria-label="Language">
           <option value="hi-IN">हिंदी / Hinglish</option>
           <option value="en-IN">English (India)</option>
         </select>
-        <button class="btn primary" type="submit">Bhejo</button>
+        <button class="btn primary" type="submit">Send</button>
       </form>
       <div class="chips examples" id="examples"></div>
     </div>

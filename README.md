@@ -1,6 +1,6 @@
-# 🛒 Bolo Dukaan: run your kirana store by voice
+# Bolo Dukaan: voice billing for India's kirana stores
 
-**Bas bolo, dukaan chalao.** A voice-first point-of-sale for Indian kirana stores. The shopkeeper (or customer) just speaks in Hindi, English or Hinglish, and Bolo Dukaan builds the bill, shows a UPI QR with the exact amount, tracks stock and writes the supplier order.
+**Speak the order. Get paid by UPI.** Bolo Dukaan is a voice-first point-of-sale for Indian kirana stores. The shop owner (or the customer) speaks in Hindi, English or Hinglish, and Bolo Dukaan builds the bill, shows a UPI QR with the exact amount, tracks stock and writes the supplier order.
 
 Built for the *India Runs on Voice* hackathon · Track: **Livelihoods and small business**
 
@@ -18,56 +18,56 @@ Then open:
 
 Without Docker: `npm install && npm start` (Node 20+).
 
-## 🎬 Demo guide for judges (about 5 minutes)
+## Demo guide for judges (about 5 minutes)
 
 ### Before you start
 1. Open http://localhost:3000 in **Google Chrome** (voice input needs Chrome and an internet connection).
 2. Open http://localhost:3000/display in a **second Chrome window** next to it. This is what the customer sees.
-3. Click 🎤 once and **allow microphone access** when Chrome asks.
-4. To talk: click 🎤 **or press Space**, speak naturally, then pause. It sends by itself when you stop talking.
+3. Click the mic once and **allow microphone access** when Chrome asks.
+4. To talk: click the mic **or press Space**, speak naturally, then pause. It sends by itself when you stop talking.
 5. Keep the language on **हिंदी / Hinglish** (bottom right). Speak Hindi, English or a mix.
 
-No mic, or a noisy room? Click any blue example chip under the text box, or type the same sentence and press **Bhejo**. Every step below also works by typing.
+No mic, or a noisy room? Click any example chip under the text box, or type the same sentence and press **Send**. Every step below also works by typing.
 
-### Step 1 · 🧾 Naya Saaman tab: set up the shop by voice
-Click **🧹 Khaali dukaan se shuru** to empty the shelves, then say each line:
+### Step 1 · Inventory tab: set up the shop by voice
+Click **Start with empty shelves**, then say each line:
 
 | Say | What you will see |
 |---|---|
-| "Tata namak ek kilo 28 rupay, 40 packet hain" | 🧂 a new tile pops onto the shelf and the shopkeeper walks to it |
-| "Parle-G 10 rupay, 50 packet" | 🍪 Parle-G added |
-| "Haldiram bhujia 200 gram 50 rupay, 20 packet" | 🥨 a brand-new product with its pack size |
-| "Kaju 900 rupay kilo, 5 kilo hai" | 🥜 a loose item priced per kg |
-| "Tata namak 30 rupay" | ✏️ the price is updated |
+| "Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet" | a new product tile appears on the shelf and the assistant walks to it |
+| "Parle-G, daam 10 rupaye, stock 50 packet" | Parle-G added |
+| "Haldiram Bhujia, 200 gram, daam 50 rupaye, stock 20 packet" | a brand-new product with its pack size |
+| "Kaju, 900 rupaye kilo, stock 5 kilo" | a loose item priced per kg |
+| "Tata Namak, daam 30 rupaye" | the price is updated |
 
-### Step 2 · 🛍️ Bikri tab: sell by voice
+### Step 2 · Billing tab: sell by voice
 | Say | What you will see |
 |---|---|
-| "ek kilo namak, do Parle-G aur paav kilo kaju" | the shopkeeper picks each item, it flies onto the counter, and the bill fills up live on both screens |
-| "Parle-G hata do" | Parle-G is removed from the bill |
-| "do Haldiram bhujia" | added to the bill |
-| "bill banao" | the customer screen shows the bill and a QR with the exact amount |
-| *(scan the QR with any phone camera)* | the phone shows "✅ ₹… paid to Sharma General Store" |
-| "paise mil gaye" | coins fall, the shopkeeper says "Dhanyavaad 🙏", and stock goes down |
+| "Ek kilo namak, do Parle-G aur paav kilo kaju dijiye" | the assistant picks each item, it moves onto the counter, and the bill fills up live on both screens |
+| "Parle-G hata dijiye" | Parle-G is removed from the bill |
+| "Do Haldiram Bhujia" | added to the bill |
+| "Bill bana do" | the customer screen shows the bill and a QR with the exact amount |
+| *(scan the QR with any phone camera)* | the phone shows "Demo payment: ₹… to Sharma General Store" |
+| "Payment mil gaya" | "₹… received" confirmation, the assistant says thank you, and stock goes down |
 
 ### Step 3 · Ask the shop
 | Say | What you will see |
 |---|---|
-| "Kaju kitna bacha hai?" | the shopkeeper points at the shelf and answers out loud |
-| "aaj ka hisaab" | today's sales, spoken back |
-| "2 kilo badam" | "Ye item list mein nahi hai": it knows what the shop doesn't sell |
+| "Kaju kitna bacha hai?" | the assistant goes to the shelf and answers out loud |
+| "Aaj ka hisaab batao" | today's sales, spoken back |
+| "Do kilo badam milega?" | "Ye item list mein nahi hai": it knows what the shop doesn't sell |
 
-### Step 4 · 📦 Maal Mangao tab: restock by voice
+### Step 4 · Restock tab: supplier orders by voice
 | Say | What you will see |
 |---|---|
-| "50 packet biscuit chahiye" | Parle-G goes onto the supplier parchi |
-| "do peti namak aur das kilo kaju" | the parchi is grouped by supplier, each with a **WhatsApp ↗** button that opens a ready order message |
-| "maal aa gaya" | a delivery truck drives in and shelf stock goes up |
+| "Supplier se 50 packet Parle-G mangwana hai" | Parle-G goes onto the supplier order |
+| "Do peti namak aur das kilo kaju bhi" | the order is grouped by supplier, each with a **Send on WhatsApp** button that opens a ready order message |
+| "Delivery aa gayi" | a delivery van drives in and shelf stock goes up |
 
-Click **↺ Reset** (top right) at any time to restore the original shop.
+Click **Reset demo** (top right) at any time to restore the original shop.
 
 ### Things worth noticing
-- **Indian units and numbers:** paav, aadha kilo, dhai sau gram, dozen, peti, "20 rupay ka dhaniya".
+- **Indian units and numbers:** paav, aadha kilo, dhai sau gram, dozen, peti, "20 rupaye ka dhaniya".
 - **Hindi in Devanagari works too:** Chrome often writes Hindi speech in Devanagari, and the app understands both scripts.
 - **Two screens stay in sync:** the counter and the customer display update live.
 - **Works offline from AI:** the built-in parser handles all of the above with no API key. With a `GEMINI_API_KEY` it also understands messier speech, such as *"do sau, nahi nahi, dhai sau gram dal"* or *"noodles wala packet"*.
@@ -75,31 +75,31 @@ Click **↺ Reset** (top right) at any time to restore the original shop.
 
 ## What it does (one core flow, end to end)
 
-0. 🧾 **Set up the shop by voice** (Naya Saaman tab): walk along the shelves and say *"Tata namak 1 kilo 28 rupay, 40 packet hain"*. Each sentence creates a product with price, pack size and starting stock (or updates an existing one). *"🧹 Khaali dukaan se shuru"* starts from empty shelves.
-1. 🎤 **Speak the order:** *"1 kilo namak, 2 Parle-G, aadha kilo cheeni, 20 rupay ka dhaniya"*
-2. 🧑‍🦱 The animated shopkeeper walks to each shelf, picks the item and drops it on the counter; the bill fills live.
-3. 📲 **"QR banao"** shows the bill and a QR with the exact amount on the customer screen. With `SHOP_UPI_ID` set it is a real UPI payment QR; without it, it is a demo QR that shows "₹119 paid to Sharma General Store" when scanned with any phone camera.
-4. ✅ **"Paise mil gaye"** saves the bill and reduces stock automatically. Low stock is flagged.
-5. 📝 **Restock by voice:** *"50 packet biscuit chahiye"* or *"2 peti Maggi mangwana hai"* creates a parchi grouped by supplier, sent on WhatsApp in one tap.
-6. 🚚 **"Maal aa gaya"** adds the delivery back to stock.
+0. **Set up the shop by voice** (Inventory tab): walk along the shelves and say *"Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet"*. Each sentence creates a product with price, pack size and starting stock (or updates an existing one). **Start with empty shelves** begins from an empty shop.
+1. **Speak the order:** *"Ek kilo namak, do Parle-G, aadha kilo cheeni aur 20 rupaye ka dhaniya"*
+2. The on-screen assistant walks to each shelf, picks the item and places it on the counter; the bill fills live.
+3. **"Bill bana do"** shows the bill and a QR with the exact amount on the customer screen. With `SHOP_UPI_ID` set it is a real UPI payment QR; without it, it is a demo QR that shows "Demo payment: ₹119 to Sharma General Store" when scanned with any phone camera.
+4. **"Payment mil gaya"** saves the bill and reduces stock automatically. Low stock is flagged.
+5. **Restock by voice:** *"Supplier se 50 packet Parle-G mangwana hai"* or *"Do peti Maggi aur das kilo cheeni"* builds a supplier order grouped by supplier, sent on WhatsApp in one tap.
+6. **"Delivery aa gayi"** adds the delivery back to stock.
 
 ### Voice commands it understands
 | Say | What happens |
 |---|---|
-| `1 kilo namak, do Parle-G, 20 rupay ka dhaniya` | Adds items with the right units and prices |
+| `Ek kilo namak, do Parle-G aur 20 rupaye ka dhaniya` | Adds items with the right units and prices |
 | `ढाई सौ ग्राम दाल, एक पाव टमाटर, दो दर्जन अंडे` | Devanagari, Hindi fractions, paav, dozen |
-| `Parle-G hata do` / `cheeni ek kilo kar do` | Remove / change an item |
-| `bill banao` / `kitna hua` | Bill + UPI QR |
-| `paise mil gaye` | Payment received, stock updated |
-| `50 packet biscuit chahiye` (restock mode) / `2 peti Maggi mangwana hai` | Supplier parchi |
-| `maal aa gaya` | Delivery received |
+| `Parle-G hata dijiye` / `Cheeni ek kilo kar do` | Remove / change an item |
+| `Bill bana do` / `Kitna hua?` | Bill + UPI QR |
+| `Payment mil gaya` / `Paise mil gaye` | Payment received, stock updated |
+| `Supplier se 50 packet Parle-G mangwana hai` / `Do peti Maggi` (Restock tab) | Supplier order |
+| `Delivery aa gayi` / `Maal aa gaya` | Delivery received |
 | `Maggi kitni bachi hai?` | Stock check, answered by voice |
-| `Tata namak 1 kilo 28 rupay, 40 packet hain` (catalog mode) | New product with price, pack size and stock |
-| `Kaju 900 rupay kilo, 5 kilo hai` (catalog mode) | Loose item priced per kg |
-| `Parle-G 12 rupay` (catalog mode) | Updates the price of an existing product |
-| `aaj ka hisaab` | Today's sales summary |
+| `Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet` (Inventory tab) | New product with price, pack size and stock |
+| `Kaju, 900 rupaye kilo, stock 5 kilo` (Inventory tab) | Loose item priced per kg |
+| `Parle-G, daam 12 rupaye` (Inventory tab) | Updates the price of an existing product |
+| `Aaj ka hisaab batao` | Today's sales summary |
 
-Tip: press **Space** to start/stop the mic. Click any shelf item to add it by tap. Prices can be said either way: "28 rupay" or "Rs 28".
+Shorter forms work too, e.g. *"Tata namak 1 kilo 28 rupay, 40 packet"*. Tip: press **Space** to start/stop the mic. Click any shelf item to add it by tap. Prices can be said either way: "28 rupaye" or "Rs 28".
 
 ## How it works
 
@@ -116,7 +116,7 @@ Mic (browser speech recognition, hi-IN / en-IN)
 - `server/gemini.js`: optional Gemini structured-JSON parser for messier speech; falls back to the local parser on any error.
 - `server/store.js`: cart, bills, stock and restock logic.
 - `server/index.js`: HTTP API, live updates, UPI QR generation.
-- `public/`: counter screen (animated shop scene) and customer screen.
+- `public/`: counter screen (animated store scene) and customer screen.
 
 ## Configuration (all optional)
 
@@ -146,4 +146,4 @@ npm test
 
 ## Demo data
 
-All products, prices and suppliers are synthetic. Use **↺ Reset** on the counter screen to restore the starting stock.
+All products, prices and suppliers are synthetic. Use **Reset demo** on the counter screen to restore the starting stock.

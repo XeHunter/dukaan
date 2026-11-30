@@ -10,7 +10,8 @@ function show(id) {
 
 function lineEl(l) {
   const li = document.createElement('li');
-  const e = document.createElement('span'); e.className = 'e'; e.textContent = l.emoji;
+  // Monogram tile ("TN" for Tata Namak), coloured by product category.
+  const e = document.createElement('span'); e.className = `mono tone-${l.mark?.tone || 'packaged'}`; e.textContent = l.mark?.text || '';
   const n = document.createElement('span'); n.textContent = l.name;
   const q = document.createElement('span'); q.className = 'q'; q.textContent = `${l.qtyLabel} × ₹${l.price}`;
   n.append(q);
@@ -43,7 +44,7 @@ async function boot() {
     const cfg = await (await fetch('/api/config')).json();
     $('dShop').textContent = cfg.shopName;
     if (cfg.upiId) {
-      $('dScan').textContent = '📲 Kisi bhi UPI app se scan karein';
+      $('dScan').textContent = 'Scan with any UPI app';
       $('dUpi').textContent = `UPI ID: ${cfg.upiId}`;
     } else {
       $('dUpi').textContent = 'Demo QR';

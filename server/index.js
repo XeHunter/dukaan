@@ -72,7 +72,7 @@ function qrPayload(amount, billNo) {
     const params = new URLSearchParams({ pa: SHOP_UPI_ID, pn: SHOP_NAME, am: amount.toFixed(2), cu: 'INR', tn: `Bill ${billNo}` });
     return `upi://pay?${params.toString()}`;
   }
-  return `✅ ₹${amount} paid to ${SHOP_NAME}\nBill #${billNo} · Bolo Dukaan`;
+  return `Demo payment: ₹${amount} to ${SHOP_NAME}\nBill #${billNo} · Bolo Dukaan`;
 }
 
 function serveStatic(req, res, pathname) {
@@ -169,7 +169,7 @@ server.requestTimeout = 30_000;
 server.headersTimeout = 10_000;
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`🛒 Bolo Dukaan running on http://localhost:${PORT}`);
+  console.log(`Bolo Dukaan running on http://localhost:${PORT}`);
   console.log(`   Counter screen:  http://localhost:${PORT}/`);
   console.log(`   Customer screen: http://localhost:${PORT}/display`);
   console.log(`   Understanding:   ${aiEnabled() ? `Gemini (${aiModel()}), local parser as fallback` : 'local Hinglish parser (no API key needed)'}`);

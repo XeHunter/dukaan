@@ -12,3 +12,6 @@ secrets/
 *.key
 **/credentials.json
 *.properties
+
+# demo recordings (kept local, not pushed)
+demo-video/

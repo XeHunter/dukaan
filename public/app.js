@@ -16,10 +16,13 @@ function h(tag, props = {}, ...children) {
 }
 
 const EXAMPLES = {
-  sale: ['1 kilo namak, 2 Parle-G, 20 rupay ka dhaniya', 'do Maggi aur ek dozen ande', 'Parle-G hata do', 'QR banao', 'paise mil gaye', 'Maggi kitni bachi hai?', 'aaj ka hisaab'],
-  restock: ['50 packet biscuit chahiye', '2 peti Maggi aur 10 kilo cheeni mangwana hai', 'maal aa gaya'],
-  catalog: ['Tata namak 1 kilo 28 rupay, 40 packet hain', 'Haldiram bhujia 200 gram 50 rupay, 20 packet', 'Kaju 900 rupay kilo, 5 kilo hai', 'Amul butter 100 gram 60 rupay, 15 packet', 'Parle-G 12 rupay'],
+  sale: ['Ek kilo namak, do Parle-G aur 20 rupaye ka dhaniya', 'Do Maggi aur ek dozen ande', 'Parle-G hata dijiye', 'Bill bana do', 'Payment mil gaya', 'Maggi kitni bachi hai?', 'Aaj ka hisaab batao'],
+  restock: ['Supplier se 50 packet Parle-G mangwana hai', 'Do peti Maggi aur das kilo cheeni', 'Delivery aa gayi'],
+  catalog: ['Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet', 'Haldiram Bhujia, 200 gram, daam 50 rupaye, stock 20 packet', 'Kaju, 900 rupaye kilo, stock 5 kilo', 'Parle-G, daam 12 rupaye'],
 };
+
+// Product monogram ("TN" for Tata Namak), coloured by category.
+const mono = (m, size = '') => h('span', { class: `mono tone-${m?.tone || 'packaged'} ${size}`.trim() }, m?.text || '');
 
 let mode = 'sale';
 let latest = null;
@@ -35,11 +38,10 @@ async function boot() {
   try {
     config = await (await fetch('/api/config')).json();
   } catch { /* keep defaults */ }
-  $('shopName').textContent = config.shopName;
   $('boardName').textContent = config.shopName;
-  $('upiId').textContent = config.upiId ? `UPI: ${config.upiId}` : 'Demo QR: scan karke dekhiye';
+  $('upiId').textContent = config.upiId ? `UPI: ${config.upiId}` : 'Demo QR (no UPI ID set)';
   const badge = $('brainBadge');
-  badge.textContent = config.brain === 'gemini' ? '🧠 Gemini' : '🧠 Local parser';
+  badge.textContent = config.brain === 'gemini' ? 'Engine: Gemini' : 'Engine: Local';
   badge.classList.toggle('ai', config.brain === 'gemini');
   setMode('sale');
   connect();
@@ -55,7 +57,7 @@ function connect() {
     render(state);
     if (event) handleEvent(event);
   };
-  es.onerror = () => showReply('Server se connection toot gaya, dobara jod rahe hain…', true);
+  es.onerror = () => showReply('Connection to the server lost, reconnecting…', true);
 }
 
 // ---------- rendering ----------
@@ -76,14 +78,14 @@ let shelvesReady = false;
 
 function renderShelves(products) {
   const shelves = $('shelves');
-  // Remove tiles for products that no longer exist (e.g. after "Khaali dukaan").
+  // Remove tiles for products that no longer exist (e.g. after "Start with empty shelves").
   const ids = new Set(products.map((p) => p.id));
   for (const id of Object.keys(tiles)) {
     if (!ids.has(id)) { tiles[id].remove(); delete tiles[id]; }
   }
   let emptyMsg = shelves.querySelector('.shelves-empty');
   if (!products.length && !emptyMsg) {
-    emptyMsg = h('div', { class: 'shelves-empty' }, '🧹 Shelf khaali hai. "Naya Saaman" mein boliye: "Tata namak 1 kilo 28 rupay, 40 packet hain"');
+    emptyMsg = h('div', { class: 'shelves-empty' }, 'Shelves are empty. Open Inventory and say: "Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet"');
     shelves.append(emptyMsg);
   } else if (products.length && emptyMsg) {
     emptyMsg.remove();
@@ -93,7 +95,7 @@ function renderShelves(products) {
     if (!tile) {
       tile = h('div', { class: 'tile', 'data-id': p.id, title: `${p.name} - ₹${p.price}/${p.unit}`, onclick: () => tapTile(p.id) },
         h('span', { class: 'price' }, `₹${p.price}`),
-        h('span', { class: 'emoji' }, p.emoji),
+        mono(p.mark),
         h('div', { class: 'name' }, p.name),
         h('div', { class: 'stock' }));
       tiles[p.id] = tile;
@@ -111,18 +113,18 @@ function renderShelves(products) {
 function renderCatalog(state) {
   const recent = state.products.filter((p) => p.addedByVoice).slice(-8).reverse();
   if (!recent.length) {
-    $('catalogLines').replaceChildren(h('li', { class: 'empty-msg' }, 'Abhi kuch nahi joda. Mic dabake boliye 🎤'));
+    $('catalogLines').replaceChildren(h('li', { class: 'empty-msg' }, 'No products added yet. Tap the mic and speak.'));
     return;
   }
   $('catalogLines').replaceChildren(...recent.map((p) => h('li', { class: 'cat' },
-    h('span', { class: 'e' }, p.emoji),
+    mono(p.mark),
     h('span', {}, h('div', { class: 'n' }, p.name), h('div', { class: 'q' }, `Stock: ${p.stockLabel}`)),
     h('span', { class: 't' }, `₹${p.price}${p.unit === 'kg' ? '/kg' : ''}`))));
 }
 
 function renderBasket(state) {
   const box = $('basketItems');
-  box.replaceChildren(...state.cart.lines.map((l) => h('span', { class: 'bi' }, l.emoji, h('small', {}, l.qtyLabel))));
+  box.replaceChildren(...state.cart.lines.map((l) => h('span', { class: 'bi' }, mono(l.mark, 'sm'), h('small', {}, l.qtyLabel))));
   $('sceneTotal').textContent = state.cart.total;
 }
 
@@ -130,13 +132,13 @@ function renderCart(state) {
   const list = $('cartLines');
   const { lines, total } = state.cart;
   if (!lines.length) {
-    list.replaceChildren(h('li', { class: 'empty-msg' }, 'Abhi khaali hai. Mic dabake order boliye 🎤'));
+    list.replaceChildren(h('li', { class: 'empty-msg' }, 'No items yet. Tap the mic and speak the order.'));
   } else {
     list.replaceChildren(...lines.map((l) => h('li', {},
-      h('span', { class: 'e' }, l.emoji),
+      mono(l.mark),
       h('span', {}, h('div', { class: 'n' }, l.name), h('div', { class: 'q' }, `${l.qtyLabel} × ₹${l.price}`)),
       h('span', { class: 't' }, `₹${l.total}`),
-      h('button', { class: 'x', title: 'Hatao', 'aria-label': `${l.name} hatao`, onclick: () => post('/api/cart/remove', { id: l.id }) }, '×'))));
+      h('button', { class: 'x', title: 'Remove', 'aria-label': `Remove ${l.name}`, onclick: () => post('/api/cart/remove', { id: l.id }) }, '×'))));
   }
   $('cartTotal').textContent = total;
   $('checkoutBtn').disabled = !lines.length;
@@ -153,25 +155,25 @@ function renderCart(state) {
 
 function waText(group) {
   const lines = group.items.map((i) => `• ${i.name} - ${i.qtyLabel}`).join('\n');
-  return `Namaste ${group.name} ji,\n${config.shopName} ke liye ye maal bhejiye:\n${lines}\nDhanyavaad 🙏`;
+  return `Namaste ${group.name} ji,\nPlease send the following for ${config.shopName}:\n${lines}\nThank you.`;
 }
 
 function renderRestock(state) {
   const wrap = $('restockGroups');
   if (!state.restock.length) {
-    wrap.replaceChildren(h('p', { class: 'muted' }, 'Parchi khaali hai. Boliye: "50 packet Parle-G chahiye"'));
+    wrap.replaceChildren(h('p', { class: 'muted small' }, 'No items yet. Say: "Supplier se 50 packet Parle-G mangwana hai"'));
   } else {
     wrap.replaceChildren(...state.restock.map((g) => h('div', { class: 'group' },
-      h('div', { class: 'group-head' }, h('span', {}, `🏪 ${g.name}`),
-        h('a', { class: 'wa', href: `https://wa.me/?text=${encodeURIComponent(waText(g))}`, target: '_blank', rel: 'noopener' }, 'WhatsApp ↗')),
-      h('ul', {}, ...g.items.map((i) => h('li', {}, `${i.emoji} ${i.name}`,
-        h('span', {}, i.qtyLabel, ' ', h('button', { class: 'x', 'aria-label': `${i.name} hatao`, onclick: () => post('/api/restock/remove', { id: i.id }) }, '×'))))))));
+      h('div', { class: 'group-head' }, h('span', {}, g.name),
+        h('a', { class: 'wa', href: `https://wa.me/?text=${encodeURIComponent(waText(g))}`, target: '_blank', rel: 'noopener' }, 'Send on WhatsApp')),
+      h('ul', {}, ...g.items.map((i) => h('li', {}, h('span', { class: 'nm' }, mono(i.mark, 'sm'), i.name),
+        h('span', {}, i.qtyLabel, ' ', h('button', { class: 'x', 'aria-label': `Remove ${i.name}`, onclick: () => post('/api/restock/remove', { id: i.id }) }, '×'))))))));
   }
   $('receiveBtn').disabled = !state.restock.length;
 }
 
 function renderLowStock(low) {
-  $('lowStock').replaceChildren(...(low.length ? low.map((l) => h('span', { class: 'chip low' }, `${l.emoji} ${l.name}: ${l.stockLabel}`)) : [h('span', { class: 'muted small' }, 'Sab theek hai 👍')]));
+  $('lowStock').replaceChildren(...(low.length ? low.map((l) => h('span', { class: 'chip low' }, `${l.name}: ${l.stockLabel}`)) : [h('span', { class: 'muted small' }, 'All items in stock')]));
 }
 
 function setMode(m) {
@@ -232,10 +234,11 @@ function bubble(text) {
   b.classList.add('pop');
 }
 
-async function flyEmoji(emoji, fromEl, toEl) {
+async function flyItem(mark, fromEl, toEl) {
   const a = fromEl.getBoundingClientRect();
   const b = toEl.getBoundingClientRect();
-  const el = h('div', { class: 'fly' }, emoji);
+  const el = mono(mark);
+  el.classList.add('fly');
   document.body.append(el);
   const x0 = a.left + a.width / 2 - 16, y0 = a.top + 4;
   const x1 = b.left + 20 + Math.random() * Math.max(10, b.width - 60), y1 = b.top + 8;
@@ -249,18 +252,10 @@ async function flyEmoji(emoji, fromEl, toEl) {
   el.remove();
 }
 
-function coinRain() {
-  const till = document.querySelector('.till').getBoundingClientRect();
-  for (let i = 0; i < 14; i++) {
-    const el = h('div', { class: 'fly' }, i % 3 ? '🪙' : '✨');
-    el.style.left = '0'; el.style.top = '0';
-    document.body.append(el);
-    const x = till.left + Math.random() * till.width, y = till.top - 120 - Math.random() * 120;
-    el.animate([
-      { transform: `translate(${x}px, ${y}px) rotate(0)`, opacity: 1 },
-      { transform: `translate(${x + (Math.random() * 60 - 30)}px, ${till.top + 10}px) rotate(360deg)`, opacity: 0.2 },
-    ], { duration: 900 + Math.random() * 500, delay: i * 50, easing: 'ease-in' }).finished.then(() => el.remove(), () => el.remove());
-  }
+function paidToast(amount) {
+  const t = $('paidToast');
+  $('paidToastText').textContent = `₹${amount} received`;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
 }
 
 function queue(fn) {
@@ -288,21 +283,21 @@ function handleEvent(ev) {
           await walkToX(sceneX(tile));
           keeper.classList.add('reach');
           tile.classList.remove('picked'); void tile.offsetWidth; tile.classList.add('picked');
-          bubble(`${it.emoji} ${it.qtyLabel} ${it.name} ✓`);
-          await flyEmoji(it.emoji, tile, $('basket'));
+          bubble(`Picked: ${it.qtyLabel} ${it.name}`);
+          await flyItem(it.mark, tile, $('basket'));
           keeper.classList.remove('reach');
         }
         await placeKeeperHome();
         const till = document.querySelector('.till');
         till.classList.remove('bump'); void till.offsetWidth; till.classList.add('bump');
-        bubble(ev.warnings?.length ? `⚠️ ${ev.warnings[0]}` : `Total ₹${latest?.cart.total ?? ''} 👍`);
+        bubble(ev.warnings?.length ? `Note: ${ev.warnings[0]}` : `Total ₹${latest?.cart.total ?? ''}`);
       });
       break;
     case 'checkout':
       queue(async () => {
         await placeKeeperHome();
         keeper.classList.add('reach', 'wave');
-        bubble(latest?.pendingBill ? `₹${latest.pendingBill.total} - QR scan karo! 📲` : 'Cart khaali hai 🤷');
+        bubble(latest?.pendingBill ? `₹${latest.pendingBill.total} · Please scan the QR` : 'The bill is empty');
         await sleep(1500);
         keeper.classList.remove('reach', 'wave');
       });
@@ -310,12 +305,12 @@ function handleEvent(ev) {
     case 'paid':
       queue(async () => {
         await placeKeeperHome();
-        if (ev.paidBill) coinRain();
+        if (ev.paidBill) paidToast(ev.paidBill.total);
         keeper.classList.add('namaste');
-        bubble(ev.paidBill ? `₹${ev.paidBill.total} mil gaye. Dhanyavaad! 🙏` : 'Koi bill pending nahi');
+        bubble(ev.paidBill ? `₹${ev.paidBill.total} received. Thank you!` : 'No bill is pending');
         await sleep(1800);
         keeper.classList.remove('namaste');
-        if (latest?.lowStock.length) bubble(`⚠️ ${latest.lowStock[0].name} kam bacha hai!`);
+        if (latest?.lowStock.length) bubble(`Low stock: ${latest.lowStock[0].name}`);
       });
       break;
     case 'restock_add':
@@ -324,26 +319,26 @@ function handleEvent(ev) {
           const tile = tiles[it.id];
           if (!tile) continue;
           await walkToX(sceneX(tile));
-          bubble(`📝 ${it.qtyLabel} ${it.name}`);
+          bubble(`Added to order: ${it.qtyLabel} ${it.name}`);
           tile.classList.remove('restocked'); void tile.offsetWidth; tile.classList.add('restocked');
           await sleep(500);
         }
         await placeKeeperHome();
-        bubble('Parchi ready! WhatsApp pe bhejo 📲');
+        bubble('Supplier order ready');
       });
       break;
     case 'receive':
       queue(async () => {
         const truck = $('truck');
         truck.classList.remove('drive'); void truck.offsetWidth; truck.classList.add('drive');
-        bubble('Maal aa gaya! 📦');
+        bubble('Delivery received');
         await sleep(1500);
         for (const r of ev.received || []) {
           const tile = tiles[r.id];
           if (tile) { tile.classList.remove('restocked'); void tile.offsetWidth; tile.classList.add('restocked'); }
         }
         await sleep(1700);
-        bubble('Sab shelf pe laga diya ✅');
+        bubble('Shelves restocked');
       });
       break;
     case 'catalog_add':
@@ -354,16 +349,16 @@ function handleEvent(ev) {
           await walkToX(sceneX(tile));
           keeper.classList.add('reach');
           tile.classList.remove('restocked'); void tile.offsetWidth; tile.classList.add('restocked');
-          bubble(`${it.isNew ? '🆕' : '✏️'} ${it.emoji} ${it.name} ₹${it.price}`);
+          bubble(`${it.isNew ? 'New' : 'Updated'}: ${it.name} · ₹${it.price}${it.unit === 'kg' ? '/kg' : ''}`);
           await sleep(900);
           keeper.classList.remove('reach');
         }
         await placeKeeperHome();
-        bubble(`Shelf pe ${latest?.products.length ?? ''} cheezein 👍 Aur boliye!`);
+        bubble(`${latest?.products.length ?? ''} products on the shelf`);
       });
       break;
     case 'catalog_empty':
-      queue(async () => { await placeKeeperHome(); bubble('Dukaan khaali! Naya saaman boliye 🧹'); });
+      queue(async () => { await placeKeeperHome(); bubble('Shelves cleared. Add products by voice.'); });
       break;
     case 'stock_query':
       queue(async () => {
@@ -379,18 +374,18 @@ function handleEvent(ev) {
       });
       break;
     case 'summary':
-      queue(async () => { await placeKeeperHome(); bubble(`📊 Aaj ₹${latest?.today.sales ?? 0} ki bikri!`); });
+      queue(async () => { await placeKeeperHome(); bubble(`Today's sales: ₹${latest?.today.sales ?? 0}`); });
       break;
     case 'remove':
     case 'set':
     case 'clear':
-      queue(async () => { bubble(ev.intent === 'clear' ? 'Naya grahak! 👋' : '👌 Ho gaya'); });
+      queue(async () => { bubble(ev.intent === 'clear' ? 'Ready for the next customer' : 'Done'); });
       break;
     case 'reset':
-      queue(async () => { await placeKeeperHome(); bubble('Nayi shuruaat! Bolo, kya chahiye? 🙏'); });
+      queue(async () => { await placeKeeperHome(); bubble('Namaste! How can I help?'); });
       break;
     case 'unknown':
-      queue(async () => { bubble('🤔 Samajh nahi aaya, phir se boliye'); });
+      queue(async () => { bubble('Sorry, please say that again'); });
       break;
     default:
   }
@@ -413,12 +408,12 @@ async function post(url, body = {}) {
 
 async function sendCommand(text) {
   $('transcript').classList.remove('interim');
-  $('transcript').textContent = `🗣️ "${text}"`;
+  $('transcript').replaceChildren(h('span', { class: 'lbl' }, 'Heard'), `"${text}"`);
   $('micBtn').classList.add('busy');
   try {
     await post('/api/command', { text, mode });
   } catch (err) {
-    showReply(`Gadbad ho gayi: ${err.message}`, true);
+    showReply(`Something went wrong: ${err.message}`, true);
   } finally {
     $('micBtn').classList.remove('busy');
   }
@@ -427,7 +422,7 @@ async function sendCommand(text) {
 function tapTile(id) {
   const p = latest?.products.find((x) => x.id === id);
   if (!p) return;
-  if (mode === 'catalog') { bubble(`${p.emoji} ${p.name}: ₹${p.price}, stock ${p.stockLabel}`); return; }
+  if (mode === 'catalog') { bubble(`${p.name}: ₹${p.price}, stock ${p.stockLabel}`); return; }
   sendCommand(mode === 'restock' ? `1 peti ${p.name}` : `1 ${p.name}`);
 }
 
@@ -439,7 +434,7 @@ let listening = false;
 
 function toggleMic() {
   if (!SpeechRec) {
-    showReply('Is browser mein voice input nahi hai. Google Chrome use karein, ya neeche type karein.', true);
+    showReply('Voice input is not available in this browser. Use Google Chrome, or type below.', true);
     return;
   }
   if (listening) { rec?.stop(); return; }
@@ -460,10 +455,10 @@ function toggleMic() {
     }
     const t = $('transcript');
     t.classList.add('interim');
-    t.textContent = `🎙️ ${finalText}${interim}`;
+    t.replaceChildren(h('span', { class: 'lbl' }, 'Listening'), `${finalText}${interim}`);
   };
   rec.onerror = (e) => {
-    const msg = { 'not-allowed': 'Mic ki permission dijiye (browser ke address bar mein 🎤)', 'no-speech': 'Kuch suna nahi, phir se boliye', network: 'Voice ke liye internet chahiye' }[e.error];
+    const msg = { 'not-allowed': 'Please allow microphone access (mic icon in the address bar)', 'no-speech': 'Did not hear anything, please try again', network: 'Voice input needs an internet connection' }[e.error];
     if (msg) showReply(msg, true);
   };
   rec.onend = () => {
@@ -476,8 +471,8 @@ function toggleMic() {
   listening = true;
   $('micBtn').classList.add('listening');
   $('transcript').classList.add('interim');
-  $('transcript').textContent = '🎙️ Sun raha hoon…';
-  bubble('👂 Boliye…');
+  $('transcript').replaceChildren(h('span', { class: 'lbl' }, 'Listening'), '…');
+  bubble('Listening…');
 }
 
 // ---------- voice replies (browser text-to-speech) ----------
@@ -521,13 +516,13 @@ $('clearBtn').addEventListener('click', () => post('/api/cart/clear'));
 $('receiveBtn').addEventListener('click', () => post('/api/receive'));
 $('addLowBtn').addEventListener('click', () => post('/api/restock/low'));
 $('emptyShopBtn').addEventListener('click', () => {
-  if (confirm('Saari shelf khaali karein? Phir boliye aur naya saaman jodiye.')) post('/api/catalog/empty');
+  if (confirm('Clear all shelves? Then add products by voice.')) post('/api/catalog/empty');
 });
-$('resetBtn').addEventListener('click', () => { if (confirm('Demo reset karein? Stock aur bills shuru se.')) post('/api/reset'); });
+$('resetBtn').addEventListener('click', () => { if (confirm('Reset the demo? Stock and bills go back to the start.')) post('/api/reset'); });
 $('ttsToggle').addEventListener('click', () => {
   ttsOn = !ttsOn;
   $('ttsToggle').classList.toggle('off', !ttsOn);
-  $('ttsToggle').textContent = ttsOn ? '🔊' : '🔇';
+  $('ttsToggle').setAttribute('aria-pressed', String(ttsOn));
   if (!ttsOn && 'speechSynthesis' in window) speechSynthesis.cancel();
 });
 

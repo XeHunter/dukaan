@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseUtterance } from '../server/parser.js';
-import { SEED_PRODUCTS } from '../server/catalog.js';
+import { SEED_PRODUCTS, initials, markOf } from '../server/catalog.js';
 
 const parse = (text, mode = 'sale') => parseUtterance(text, mode, SEED_PRODUCTS);
 const items = (r) => Object.fromEntries(r.items.map((i) => [i.id, i.qty]));
@@ -115,4 +115,43 @@ test('unknown products are reported', () => {
   const r = parse('2 kilo kaju');
   assert.equal(r.intent, 'unknown');
   assert.equal(r.unknown.length, 1);
+});
+
+test('catalog: natural phrasing with "daam" and "stock" words', () => {
+  const [n] = parse('Tata Namak, ek kilo ka packet, daam 28 rupaye, stock 40 packet', 'catalog').newProducts;
+  assert.equal(n.name, 'Tata Namak 1kg');
+  assert.equal(n.packKg, 1);
+  assert.equal(n.price, 28);
+  assert.equal(n.stock, 40);
+  assert.equal(n.matchId, 'namak');
+
+  const [p] = parse('Parle-G, daam 10 rupaye, stock 50 packet', 'catalog').newProducts;
+  assert.equal(p.name, 'Parle G'); // the "G" is kept, not read as grams
+  assert.equal(p.matchId, 'parleg');
+  assert.equal(p.price, 10);
+  assert.equal(p.stock, 50);
+
+  const [k] = parse('Kaju, 900 rupaye kilo, stock 5 kilo', 'catalog').newProducts;
+  assert.equal(k.name, 'Kaju');
+  assert.equal(k.unit, 'kg');
+  assert.equal(k.stock, 5);
+});
+
+test('demo phrases: polite and natural Hinglish', () => {
+  assert.deepEqual(items(parse('Ek kilo namak, do Parle-G aur paav kilo dal dijiye')), { namak: 1, parleg: 2, dal: 0.25 });
+  assert.equal(parse('Parle-G hata dijiye').intent, 'remove');
+  assert.equal(parse('Bill bana do').intent, 'checkout');
+  assert.equal(parse('Payment mil gaya').intent, 'paid');
+  assert.equal(parse('Aaj ka hisaab batao').intent, 'summary');
+  assert.equal(parse('Do kilo badam milega?').intent, 'unknown');
+  const r = parse('Supplier se 50 packet Parle-G mangwana hai', 'restock');
+  assert.equal(r.intent, 'restock_add');
+  assert.deepEqual(items(r), { parleg: 50 });
+  assert.equal(parse('Delivery aa gayi', 'restock').intent, 'receive');
+});
+
+test('monogram initials for product tiles', () => {
+  assert.deepEqual(['Tata Namak 1kg', 'Parle-G', 'Kaju', 'Amul Doodh 500ml', "Lay's Chips"].map(initials), ['TN', 'PG', 'Ka', 'AD', 'LC']);
+  assert.equal(markOf({ name: 'Aloo', supplier: 'mandi', unit: 'kg' }).tone, 'loose');
+  assert.equal(markOf({ name: 'Bread', supplier: 'dairy', unit: 'packet' }).tone, 'dairy');
 });

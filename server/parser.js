@@ -201,6 +201,7 @@ export function toProductQty(product, { value, unit, money }) {
 const PER = set(['per', 'prati', 'प्रति', 'ka', 'ki', 'ke', 'का', 'की', 'के', 'ek', 'एक']);
 const SPLIT = set(['aur', 'और', 'phir', 'फिर', 'next', 'agla', 'अगला']);
 const NAME_FILLER = set(['naya', 'nayi', 'new', 'saaman', 'saman', 'item', 'product', 'add', 'karo', 'jodo', 'wala', 'wali',
+  'daam', 'dam', 'price', 'keemat', 'kimat', 'stock', 'mrp', 'दाम', 'कीमत', 'स्टॉक',
   'ka', 'ki', 'ke', 'का', 'की', 'के', 'नया', 'नई', 'सामान', 'वाला', 'वाली', 'hai', 'hain', 'है', 'हैं']);
 
 // Read a number phrase starting at tokens[i]. Returns { value, end } or null.
@@ -276,7 +277,8 @@ function parseCatalogSegment(tokens, products) {
     nameTokens = before.slice(0, i);
     break;
   }
-  nameTokens = nameTokens.filter((t) => !NAME_FILLER.has(t) && UNITS[t] === undefined);
+  // Drop unit words from the name, but keep a one-letter "g" that is part of a brand ("Parle G").
+  nameTokens = nameTokens.filter((t, i) => !NAME_FILLER.has(t) && (UNITS[t] === undefined || (t.length === 1 && i > 0)));
   if (!nameTokens.length) return { error: 'name' };
 
   // 5. Selling unit.

@@ -1,32 +1,34 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Customer Screen</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea580c'/%3E%3Cpath d='M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/display.css" />
 </head>
 <body class="display">
   <header class="d-head">
-    <span class="d-logo">🛒</span>
+    <svg class="d-logo" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#ea580c" />
+      <path d="M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
     <span class="d-shop" id="dShop">Sharma General Store</span>
   </header>
 
   <main class="d-main">
     <!-- idle -->
     <section class="d-view" id="vIdle">
-      <div class="d-big-emoji">🙏</div>
       <h1>Namaste!</h1>
-      <p class="d-sub">Apna saaman boliye, bill yahan dikhega.</p>
+      <p class="d-sub">Tell us your order. Your bill will appear here.</p>
     </section>
 
     <!-- items being added -->
     <section class="d-view hidden" id="vCart">
-      <h2>🛍️ Aapka saaman</h2>
+      <h2>Your items</h2>
       <ul class="d-lines" id="dLines"></ul>
       <div class="d-total">Total <strong>₹<span id="dTotal">0</span></strong></div>
     </section>
@@ -35,13 +37,13 @@
     <section class="d-view hidden" id="vPay">
       <div class="d-pay">
         <div>
-          <h2>🧾 Bill <span id="dBillNo"></span></h2>
+          <h2>Bill <span class="muted" id="dBillNo"></span></h2>
           <ul class="d-lines small-lines" id="dPayLines"></ul>
         </div>
         <div class="d-qr">
           <div class="d-amount">₹<span id="dAmount">0</span></div>
           <img id="dQr" alt="UPI QR code" width="260" height="260" />
-          <p class="d-scan" id="dScan">📲 Phone camera se scan karein</p>
+          <p class="d-scan" id="dScan">Scan with your phone camera</p>
           <p class="muted small" id="dUpi"></p>
         </div>
       </div>
@@ -49,13 +51,13 @@
 
     <!-- thank you -->
     <section class="d-view hidden" id="vThanks">
-      <div class="d-big-emoji">✅</div>
-      <h1>Dhanyavaad!</h1>
-      <p class="d-sub">₹<span id="dPaid">0</span> mil gaye. Phir aana! 😊</p>
+      <svg class="d-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#15803d" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <h1>Thank you!</h1>
+      <p class="d-sub">₹<span id="dPaid">0</span> received. Please visit again.</p>
     </section>
   </main>
 
-  <footer class="d-foot">Powered by <strong>Bolo Dukaan</strong> · Bas bolo, dukaan chalao</footer>
+  <footer class="d-foot">Powered by <strong>Bolo Dukaan</strong> · Voice billing for India's kirana stores</footer>
   <script src="/display.js" type="module"></script>
 </body>
 </html>

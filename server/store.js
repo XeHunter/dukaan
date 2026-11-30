@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { SEED_PRODUCTS, SUPPLIERS, guessEmoji } from './catalog.js';
+import { SEED_PRODUCTS, SUPPLIERS, markOf } from './catalog.js';
 import { matchExisting } from './parser.js';
 
 const MAX_PRODUCTS = 60;
@@ -66,7 +66,7 @@ const lineTotal = (p, qty) => Math.round(p.price * qty);
 function cartLines(cart) {
   return cart.map(({ id, qty }) => {
     const p = product(id);
-    return { id, name: p.name, emoji: p.emoji, qty, qtyLabel: fmtQty(p, qty), price: p.price, unit: p.unit, total: lineTotal(p, qty) };
+    return { id, name: p.name, mark: markOf(p), qty, qtyLabel: fmtQty(p, qty), price: p.price, unit: p.unit, total: lineTotal(p, qty) };
   });
 }
 
@@ -75,7 +75,7 @@ const cartTotal = (lines) => lines.reduce((s, l) => s + l.total, 0);
 const isToday = (ts) => new Date(ts).toDateString() === new Date().toDateString();
 
 function lowStock() {
-  return state.products.filter((p) => p.stock <= p.lowAt).map((p) => ({ id: p.id, name: p.name, emoji: p.emoji, stockLabel: fmtQty(p, r2(p.stock)) }));
+  return state.products.filter((p) => p.stock <= p.lowAt).map((p) => ({ id: p.id, name: p.name, mark: markOf(p), stockLabel: fmtQty(p, r2(p.stock)) }));
 }
 
 function restockGroups() {
@@ -83,7 +83,7 @@ function restockGroups() {
   for (const { id, qty } of state.restock) {
     const p = product(id);
     const g = (groups[p.supplier] ||= { supplier: p.supplier, name: SUPPLIERS[p.supplier]?.name || p.supplier, items: [] });
-    g.items.push({ id, name: p.name, emoji: p.emoji, qty, qtyLabel: fmtQty(p, qty) });
+    g.items.push({ id, name: p.name, mark: markOf(p), qty, qtyLabel: fmtQty(p, qty) });
   }
   return Object.values(groups);
 }
@@ -92,7 +92,7 @@ function restockGroups() {
 export function snapshot() {
   const lines = cartLines(state.cart);
   return {
-    products: state.products.map(({ aliases, ...p }) => ({ ...p, stockLabel: fmtQty(p, r2(p.stock)), low: p.stock <= p.lowAt })),
+    products: state.products.map(({ aliases, emoji, ...p }) => ({ ...p, mark: markOf(p), stockLabel: fmtQty(p, r2(p.stock)), low: p.stock <= p.lowAt })),
     cart: { lines, total: cartTotal(lines) },
     pendingBill: state.pendingBill,
     restock: restockGroups(),
@@ -141,7 +141,7 @@ export function applyParsed(parsed, mode) {
         }
         if (qty <= 0) continue;
         if (line) line.qty = qty; else state.cart.push({ id: it.id, qty });
-        out.added.push({ id: it.id, qty: it.qty, qtyLabel: fmtQty(p, it.qty), name: p.name, emoji: p.emoji });
+        out.added.push({ id: it.id, qty: it.qty, qtyLabel: fmtQty(p, it.qty), name: p.name, mark: markOf(p) });
       }
       const total = cartTotal(cartLines(state.cart));
       out.reply = out.added.length ? `Jod diya: ${names(out.added)}. Total ₹${total}` : 'Kuch add nahi hua';
@@ -182,7 +182,7 @@ export function applyParsed(parsed, mode) {
       for (const it of items) {
         const line = state.restock.find((r) => r.id === it.id);
         if (line) line.qty = r2(line.qty + it.qty); else state.restock.push({ id: it.id, qty: it.qty });
-        out.added.push({ id: it.id, qty: it.qty, qtyLabel: fmtQty(product(it.id), it.qty), name: product(it.id).name, emoji: product(it.id).emoji });
+        out.added.push({ id: it.id, qty: it.qty, qtyLabel: fmtQty(product(it.id), it.qty), name: product(it.id).name, mark: markOf(product(it.id)) });
       }
       out.mode = 'restock';
       out.reply = `Parchi mein likh diya: ${names(items)}`;
@@ -193,7 +193,7 @@ export function applyParsed(parsed, mode) {
       return { ...out, ...receiveRestock() };
     case 'stock_query': {
       const parts = items.map((i) => product(i.id));
-      out.reply = parts.map((p) => `${p.emoji} ${p.name}: ${fmtQty(p, r2(p.stock))} bacha hai`).join(' · ');
+      out.reply = parts.map((p) => `${p.name}: ${fmtQty(p, r2(p.stock))} bacha hai`).join(' · ');
       out.say = parts.map((p) => `${p.hindi} ${fmtQtyHindi(p, r2(p.stock))} बचा है`).join('. ');
       break;
     }
@@ -201,7 +201,7 @@ export function applyParsed(parsed, mode) {
       const s = summaryData();
       const low = lowStock();
       out.reply = `Aaj ₹${s.sales} ki bikri, ${s.bills} bill${s.top ? `, sabse zyada ${s.top}` : ''}${low.length ? `. Khatam hone wale: ${low.map((l) => l.name).join(', ')}` : ''}`;
-      out.say = `आज ${s.sales} रुपये की बिक्री हुई, ${s.bills} बिल बने.${low.length ? ` ${low.length} चीज़ें खत्म होने वाली हैं.` : ''}`;
+      out.say = `आज ${s.sales} रुपये की बिक्री हुई, ${s.bills} ${s.bills === 1 ? 'बिल बना' : 'बिल बने'}.${low.length ? ` ${low.length} चीज़ें खत्म होने वाली हैं.` : ''}`;
       break;
     }
     default: {
@@ -238,19 +238,19 @@ function addToCatalog(newProducts) {
       if (stock > 0) p.stock = stock;
     } else {
       if (state.products.length >= MAX_PRODUCTS) { warnings.push('Dukaan bhar gayi, aur saaman nahi jod sakte'); break; }
-      // A well-known product (e.g. "पारले जी" after emptying the shop) keeps its proper name, emoji and aliases.
+      // A well-known product (e.g. "पारले जी" after emptying the shop) keeps its proper name, supplier and aliases.
       const knownId = matchExisting(np.alias || name, SEED_PRODUCTS);
       const known = knownId && SEED_PRODUCTS.find((s) => s.id === knownId);
       if (known && !product(known.id)) {
         p = { ...structuredClone(known), price: r2(price), stock, lowAt: Math.max(known.lowAt, 1), addedByVoice: true };
         state.products.push(p);
         p.addedByVoice = true;
-        added.push({ id: p.id, name: p.name, emoji: p.emoji, price: p.price, unit: p.unit, isNew: true, qtyLabel: fmtQty(p, r2(p.stock)) });
+        added.push({ id: p.id, name: p.name, mark: markOf(p), price: p.price, unit: p.unit, isNew: true, qtyLabel: fmtQty(p, r2(p.stock)) });
         continue;
       }
       const unit = ['kg', 'packet', 'piece', 'bottle'].includes(np.unit) ? np.unit : 'packet';
       p = {
-        id: uniqueId(name), name, hindi: name, emoji: guessEmoji(name), unit,
+        id: uniqueId(name), name, hindi: name, unit,
         ...(np.packKg > 0 ? { packKg: np.packKg } : {}), ...(np.packL > 0 ? { packL: np.packL } : {}),
         price: r2(price), stock,
         lowAt: Math.max(unit === 'kg' ? 1 : 2, Math.round(stock * 0.2)),
@@ -262,7 +262,7 @@ function addToCatalog(newProducts) {
       state.products.push(p);
     }
     p.addedByVoice = true;
-    added.push({ id: p.id, name: p.name, emoji: p.emoji, price: p.price, unit: p.unit, isNew, qtyLabel: fmtQty(p, r2(p.stock)) });
+    added.push({ id: p.id, name: p.name, mark: markOf(p), price: p.price, unit: p.unit, isNew, qtyLabel: fmtQty(p, r2(p.stock)) });
   }
   save();
   if (!added.length) {
@@ -271,7 +271,7 @@ function addToCatalog(newProducts) {
   const per = (a) => (a.unit === 'kg' ? '/kg' : '');
   return {
     intent: 'catalog_add', mode: 'catalog', added, warnings,
-    reply: `${added.map((a) => `${a.isNew ? '🆕' : '✏️'} ${a.name} ₹${a.price}${per(a)}, stock ${a.qtyLabel}`).join(' · ')}`,
+    reply: `${added.map((a) => `${a.isNew ? 'Added' : 'Updated'}: ${a.name} ₹${a.price}${per(a)}, stock ${a.qtyLabel}`).join(' · ')}`,
     say: added.map((a) => `${a.name}, ${a.price} रुपये, ${a.isNew ? 'जोड़ दिया' : 'अपडेट कर दिया'}`).join('. '),
   };
 }
@@ -312,7 +312,7 @@ export function markPaid() {
   return {
     intent: 'paid',
     paidBill: bill,
-    reply: `₹${bill.total} mil gaye. Dhanyavaad!${low.length ? ` ⚠️ Kam stock: ${low.map((l) => l.name).join(', ')}` : ''}`,
+    reply: `₹${bill.total} mil gaye. Dhanyavaad!${low.length ? ` Low stock: ${low.map((l) => l.name).join(', ')}` : ''}`,
     say: `${bill.total} रुपये मिल गए. धन्यवाद!${low.length ? ` ${low.map((l) => product(l.id).hindi).join(', ')} कम बचा है.` : ''}`,
   };
 }
@@ -322,7 +322,7 @@ export function receiveRestock() {
   const received = state.restock.map(({ id, qty }) => {
     const p = product(id);
     p.stock = r2(p.stock + qty);
-    return { id, qty, name: p.name, emoji: p.emoji, qtyLabel: fmtQty(p, qty) };
+    return { id, qty, name: p.name, mark: markOf(p), qtyLabel: fmtQty(p, qty) };
   });
   state.restock = [];
   save();
