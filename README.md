@@ -4,6 +4,20 @@
 
 Built for the *India Runs on Voice* hackathon · Track: **Livelihoods and small business**
 
+## Screenshots
+
+**The shop at opening.** Sharma General Store starts with 22 everyday products on the shelf, each with its price and stock. In the demo the shelves are cleared and restocked by voice.
+
+![Counter screen: the starting shelf of 22 products with prices and stock](docs/screenshots/starting-shelf.png)
+
+**Bill and get paid.** *"Bill bana do"* builds the bill and shows a UPI QR for the exact amount, on the counter and on the customer screen.
+
+![Billing tab: bill #101 for ₹253 with a UPI QR on the counter and the customer screen](docs/screenshots/billing-upi-qr.png)
+
+**Restock from suppliers.** *"Do peti namak aur das kilo kaju bhi"* writes the order, grouped by supplier, with a WhatsApp button for each.
+
+![Restock tab: supplier orders grouped by supplier with Send on WhatsApp buttons](docs/screenshots/restock.png)
+
 ## Quick start
 
 ```bash
