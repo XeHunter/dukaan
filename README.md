@@ -1,6 +1,6 @@
 # Bolo Dukaan: voice billing for India's kirana stores
 
-**Speak the order. Get paid by UPI.** Bolo Dukaan is a voice-first point-of-sale for Indian kirana stores. The shop owner (or the customer) speaks in Hindi, English or Hinglish, and Bolo Dukaan builds the bill, shows a UPI QR with the exact amount, tracks stock and writes the supplier order.
+**Your voice runs the shop.** Bolo Dukaan is a voice-first point-of-sale for Indian kirana stores. The shop owner (or the customer) speaks in Hindi, English or Hinglish, and Bolo Dukaan builds the bill, shows a UPI QR with the exact amount, tracks stock and writes the supplier order.
 
 Built for the *India Runs on Voice* hackathon · Track: **Livelihoods and small business**
 
