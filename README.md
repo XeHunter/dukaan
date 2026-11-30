@@ -4,6 +4,11 @@
 
 Built for the *India Runs on Voice* hackathon · Track: **Livelihoods and small business**
 
+## Pitch deck and demo video
+
+- **Pitch deck (PDF):** [docs/pitch-deck/Bolo_Dukaan_Pitch_Deck.pdf](docs/pitch-deck/Bolo_Dukaan_Pitch_Deck.pdf)
+- **Demo video (MP4):** [docs/demo_video/demo.mp4](docs/demo_video/demo.mp4): Bolo Dukaan in action, with voice billing, UPI QR and restock.
+
 ## Screenshots
 
 **The shop at opening.** Sharma General Store starts with 22 everyday products on the shelf, each with its price and stock. In the demo the shelves are cleared and restocked by voice.
